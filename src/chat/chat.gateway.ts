@@ -1,11 +1,11 @@
 import { ConfigService } from '@nestjs/config';
 
 import {
-  WebSocketGateway, 
-  SubscribeMessage, 
-  MessageBody, 
-  WebSocketServer, 
-  ConnectedSocket, 
+  WebSocketGateway,
+  SubscribeMessage,
+  MessageBody,
+  WebSocketServer,
+  ConnectedSocket,
   OnGatewayConnection
 } from '@nestjs/websockets';
 
@@ -15,7 +15,10 @@ import { Server, Socket } from 'socket.io';
 import { MsgDto } from 'src/messages/dto/message.dto';
 import { MessagesService } from 'src/messages/messages.service';
 
-@WebSocketGateway({ cors: { origin: '*' } })
+@WebSocketGateway({
+  cors: { origin: '*' },
+  transports: ['websocket', 'polling']
+})
 export class ChatGateway implements OnGatewayConnection {
 
   @WebSocketServer()
@@ -28,7 +31,7 @@ export class ChatGateway implements OnGatewayConnection {
 
   handleConnection(client: Socket) {
     try {
-      const token = client.handshake.auth.token;
+      const token = client.handshake.auth?.token || client.handshake.query?.token;
       if (!token || typeof token !== 'string') {
         return client.disconnect();
       }
